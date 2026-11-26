@@ -22,3 +22,11 @@ Para Netlify: comando `npm run build`, carpeta de publicación `dist`, Node 22. 
 Confirmar identidad y textos; solicitar el logo y fotografías originales; validar los nueve productos y sus precios; confirmar horarios y entregas; completar y confirmar los datos de la hoja propia de administración ya conectada. Las imágenes disponibles provienen de láminas pequeñas y requieren originales para una presentación final nítida.
 
 Las fuentes y el alcance de la verificación se documentan en `docs/fuentes.md`.
+
+## Imágenes externas, 22/11/2026
+
+La columna `imagen` de productos admite claves locales y enlaces HTTPS de entrega de Cloudinary. Instrucciones en `docs/cloudinary.md`. Se conserva el diseño. Los 43 productos pendientes del PDF se prepararon fuera de la carpeta pública: aún no se insertaron en el catálogo ni se subieron a Cloudinary. QR con audio sigue pendiente.
+
+## Cumpleaños privados, 23/11/2026
+
+Implementación preparada en `tools/cumpleanos/Codigo.gs` y `tools/cumpleanos/appsscript.json`. Crea un archivo privado separado en Google Sheets, permite revisar cumpleaños autorizados y programa avisos al correo del negocio tres días antes, con enlaces de WhatsApp para envío manual. Incluye pausa, deduplicación, registro de envíos y regla configurable para el 29 de febrero. La instalación y autorización en la cuenta del negocio siguen pendientes. Guía: `docs/cumpleanos.md`. No se conecta esta información con las fuentes públicas de React.

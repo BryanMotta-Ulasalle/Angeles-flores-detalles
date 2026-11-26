@@ -1,4 +1,5 @@
 // Propuesta privada. Productos transcritos del catálogo público del negocio.
+import { isCloudinaryImage } from './cloudinary.js'
 const fields = object => Object.entries(object).map(([clave, valor]) => ({ clave, valor, ayuda: '' }))
 export const backup = {
   negocio: fields({ nombre: 'Ángeles', descriptor: 'Flores & Detalles', presentacion: 'Rosas, tulipanes, girasoles y detalles para acompañar tus momentos especiales.', whatsapp: '51951263140', mensaje_inicial: 'Hola Ángeles, quisiera consultar por estos arreglos:', instagram: 'https://www.instagram.com/floresydetallesangeles/', direccion: 'Av. San Martín 105, Miraflores', ciudad: 'Arequipa, Perú' }),
@@ -30,6 +31,6 @@ for (const [group, height, top, bottom] of [['rosas', 800, 155, 477], ['tulipane
 }
 // Fotografías de referencia reconstruidas con IA, no recortes ampliados del catálogo.
 for (const key of ['rosas1','rosas4','rosas6','tulipanes2','tulipanes4','tulipanes6','girasoles1','girasoles3','girasoles6']) images[key] = { src: '/media/' + key + '-hd.webp', size: [1122,1402], crop: [0,0,1122,1402] }
-export const imageFor = key => images[key]?.src ?? '/media/pendiente.svg'
+export const imageFor = key => isCloudinaryImage(key) ? key : images[key]?.src ?? '/media/pendiente.svg'
 export const valuesOf = rows => Object.fromEntries(rows.map(row => [row.clave, row.valor]))
 export const demoMode = false
