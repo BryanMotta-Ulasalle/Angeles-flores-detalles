@@ -32,3 +32,24 @@
 @media(max-width:760px){.header .brand-logo{width:143px;height:72px}.header-inner{min-height:84px}}
 
 .product-image{aspect-ratio:4/5}
+
+/* Páginas del catálogo: misma identidad y enlaces permanentes. */
+.category-pages{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:20px;font-size:.85rem;line-height:1.6}
+.category-pages a{text-decoration:underline;text-underline-offset:4px}
+.category-pages a[aria-current=page]{font-weight:600;color:var(--accent)}
+.breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;font-size:.82rem;color:var(--muted);margin-bottom:34px;line-height:1.6}
+.breadcrumbs a{text-decoration:underline;text-underline-offset:4px}
+.catalog-page h1{font:clamp(2.4rem,5vw,4rem)/1.12 var(--serif);letter-spacing:-.035em;margin:16px 0 20px;overflow-wrap:anywhere}
+.catalog-intro{max-width:720px;font-size:1rem;line-height:1.8;color:var(--muted)}
+.catalog-count{font-size:.85rem;line-height:1.7;color:var(--muted);margin:26px 0}
+.catalog-image-link{display:block}.catalog-image-link>.photo-crop{height:100%}
+.catalog-page .product h2{font:1.55rem/1.2 var(--serif);margin-top:18px}
+.catalog-page .product .text-link{margin-top:12px}
+.availability{font-size:.85rem;line-height:1.7;color:var(--muted);margin-top:14px}
+.product-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px;align-items:start}
+.product-detail>.photo-crop{max-width:530px;border:8px solid white;box-shadow:0 5px 28px #422b3412}
+.product-detail-copy{padding-top:12px;line-height:1.8}.detail-price{font-size:1.25rem;color:var(--accent);margin-bottom:20px}
+.product-detail-copy>.button{margin-top:24px;line-height:1.5;text-align:center}.detail-note{font-size:.88rem;color:var(--muted);margin-top:26px}
+.catalog-contact{border-top:1px solid var(--line);margin-top:64px;padding-top:32px;line-height:1.9;color:var(--muted)}
+.catalog-contact h2{font:2rem/1.25 var(--serif);color:var(--ink);margin-bottom:18px}
+@media(max-width:760px){.catalog-page.container{width:calc(100% - 40px)}.catalog-page{padding-block:32px 50px}.product-detail{grid-template-columns:1fr;gap:24px}.catalog-page .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-page .product h2{font-size:1.2rem}.catalog-page .header-inner{gap:15px}.breadcrumbs{margin-bottom:24px}.product-detail>.photo-crop{max-width:100%}}

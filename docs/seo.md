@@ -6,8 +6,18 @@ Se habilita la indexación por instrucción del usuario: HTML index/follow, robo
 
 Título, descripción, canonical, Open Graph y tarjeta social están en index.html. El marcado Florist coincide con el nombre, teléfono, dirección e Instagram publicados en la hoja oficial. No se incorporan horarios, valoraciones, precios ni cobertura sin confirmar. Si cambia la dirección web o el contacto, actualizar también estos datos.
 
-El sitemap contiene únicamente la portada, la única URL independiente actual. Los filtros del catálogo no son páginas independientes. El catálogo sigue cargándose desde Google Sheets mediante JavaScript.
+El sitio publica `/categoria/<id>/` y `/producto/<id>/`, con títulos, canonical, descripción, migas de pan y contenido HTML inicial. La portada enlaza esas páginas. El sitemap se genera durante cada compilación e incluye únicamente categorías y productos visibles de la hoja oficial.
 
-Pendiente: verificar la propiedad en Google Search Console, enviar sitemap.xml y solicitar indexación. La verificación requiere acceso del propietario de la cuenta o su código de verificación. La siguiente fase de contenido puede crear páginas indexables para categorías y productos, con contenido inicial y URLs propias.
+La verificación de la cuenta correcta está instalada en index.html. El usuario confirmó indexación de la portada en Search Console. El envío del sitemap y las cuotas de solicitud de indexación se administran en esa cuenta.
+
+## Actualización del catálogo
+
+`vite.config.js` ejecuta `tools/build-catalog.mjs` al compilar. Lee y valida las seis fuentes públicas. Si alguna falla, la compilación se detiene para no publicar un catálogo de prueba. Genera las páginas con React, una copia inicial del catálogo y un 404 real. Conserva la etiqueta de verificación de Google. Las páginas revalidan la hoja oficial en el navegador usando el mecanismo existente; los importes y la disponibilidad iniciales corresponden a la última publicación.
+
+Las altas, bajas y cambios en el HTML inicial/sitemap necesitan una nueva publicación de Cloudflare. Los cambios de la hoja siguen llegando al navegador; por sí solos no regeneran archivos en el servidor. Volver a desplegar desde Cloudflare después de editar productos si se necesita actualizar inmediatamente su versión para buscadores. No se configuró un disparador automático desde Google Sheets.
+
+Productos ocultos o de categorías ocultas no se generan. Productos agotados conservan su página y precio oficial, indican agotado y no ofrecen el botón de consulta individual. Un producto retirado después de publicar muestra que ya no está en catálogo al cargar los datos nuevos y marca noindex; la siguiente publicación elimina su archivo y devuelve 404. Las ofertas estructuradas solo incluyen los precios aportados por la hoja y reflejan disponible/agotado; no se inventan reseñas ni condiciones de envío.
+
+Comprobaciones: `node --test tests/catalog-pages.test.js tests/seo.test.js tests/catalog.test.js tests/cloudinary.test.js`, y `npm run build` con acceso a las fuentes públicas. El resumen de páginas se guarda localmente en `.seo-build/summary.json`.
 
 No volver a publicar el ZIP anterior de rendimiento: conserva los bloqueos de indexación previos a este cambio.

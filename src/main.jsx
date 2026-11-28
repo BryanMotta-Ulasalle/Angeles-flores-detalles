@@ -1,8 +1,14 @@
 import React from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource-variable/dm-sans'
 import './styles.css'
 import './angeles.css'
-import App from './App.jsx'
+import CatalogRouter from './CatalogRouter.jsx'
 
-createRoot(document.getElementById('root')).render(<App />)
+const root = document.getElementById('root')
+const snapshotElement = document.getElementById('catalog-snapshot')
+const snapshot = snapshotElement ? JSON.parse(snapshotElement.textContent) : null
+const pathname = window.location.pathname.replace(/\/+$/, '') + '/'
+const app = <CatalogRouter pathname={pathname} snapshot={snapshot}/>
+if (snapshotElement) hydrateRoot(root, app)
+else createRoot(root).render(app)

@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { CatalogSnapshot } from './catalog-context.jsx'
 import { backup } from './data.js'
 import { loadSection } from './content.js'
 import { refreshMs, sources } from './config.js'
 
 export function useContent() {
-  const [content, setContent] = useState(() => Object.fromEntries(Object.entries(backup).map(([key, rows]) => [key, { rows, source: sources[key] ? 'backup' : 'demo', stale: Boolean(sources[key]), updatedAt: null }])))
+  const snapshot = useContext(CatalogSnapshot)
+  const [content, setContent] = useState(() => Object.fromEntries(Object.entries(backup).map(([key, rows]) => [key, { rows: snapshot?.[key] ?? rows, source: snapshot?.[key] ? 'snapshot' : sources[key] ? 'backup' : 'demo', stale: !snapshot?.[key] && Boolean(sources[key]), updatedAt: null }])))
   useEffect(() => {
     let active = true, pending = false, attempted = 0
     const update = async () => {

@@ -10,6 +10,7 @@ import {
 import { testWhatsApp } from "./config.js";
 import Photo from "./Photo.jsx";
 import { useContent } from "./useContent.js";
+import { categoryPath, productPath } from "./catalog-pages.js";
 
 function Icon({ name, size = 22, ...props }) {
   const paths = {
@@ -141,6 +142,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("seleccion");
   const [quantities, setQuantities] = useState({});
+  const [cartReady, setCartReady] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [orderWarning, setOrderWarning] = useState("");
@@ -200,6 +202,21 @@ export default function App() {
         }),
     [products, activeCategory, query, sort],
   );
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(sessionStorage.getItem('angeles:pedido') || '{}');
+      if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+        setQuantities(Object.fromEntries(Object.entries(stored).filter(([id, amount]) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && Number.isInteger(amount) && amount > 0 && amount <= 99)));
+      }
+    } catch { /* La consulta funciona aunque el navegador bloquee almacenamiento. */ }
+    setCartReady(true);
+  }, []);
+  useEffect(() => {
+    if (cartReady) {
+      try { sessionStorage.setItem('angeles:pedido', JSON.stringify(quantities)); } catch { /* Almacenamiento opcional. */ }
+    }
+  }, [quantities, cartReady]);
 
   useEffect(() => {
     const changed = items.some((item) => {
@@ -411,6 +428,9 @@ export default function App() {
               />
             </label>
           </div>
+          <nav className="category-pages" aria-label="Explorar páginas de categorías">
+            {categories.map(item => <a key={item.id} href={categoryPath(item.id)}>{item.nombre}</a>)}
+          </nav>
           <div className="catalog-meta">
             <p aria-live="polite">
               {filtered.length}{" "}
@@ -467,7 +487,7 @@ export default function App() {
                   </button>
                 </div>
                 <div className="product-heading">
-                  <h3>{product.nombre}</h3>
+                  <h3><a href={productPath(product.id)}>{product.nombre}</a></h3>
                   <span className="product-price">
                     {product.consultar_precio === "SI"
                       ? "Por cotizar"
