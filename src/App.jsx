@@ -101,7 +101,7 @@ function Brand({ business }) {
     >
       <img
         className="brand-logo"
-        src="/media/logo-hd.png"
+        src="/media/logo-web.webp"
         alt={business.nombre + " · " + business.descriptor}
         width="1774"
         height="887"
@@ -319,6 +319,7 @@ export default function App() {
             <div className="hero-main-photo">
               <Photo
                 image="rosas4"
+                sizes="(max-width: 760px) 240px, 305px"
                 alt="Cálido Amor: rosas rojas y lilium, imagen referencial recreada con IA"
                 priority
               />
@@ -329,6 +330,7 @@ export default function App() {
             <div className="hero-secondary-photo">
               <Photo
                 image="tulipanes6"
+                sizes="(max-width: 760px) 185px, 226px"
                 alt="Tulipanes de colores: imagen referencial recreada con IA"
                 priority
               />
@@ -500,6 +502,7 @@ export default function App() {
             <div className="essence-photo">
               <Photo
                 image="girasoles1"
+                sizes="(max-width: 760px) 256px, 321px"
                 alt="Box Giramor con rosas amarillas y girasoles, imagen referencial recreada con IA"
               />
               <span>La belleza de los pequeños gestos.</span>
