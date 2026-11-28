@@ -251,7 +251,7 @@ export default function App() {
       <div className="announcement-bar">
         <span>Flores para tus momentos especiales.</span>
         <span className="demo-label">
-          Propuesta de diseño · Consultas a Ángeles
+          Florería Ángeles · Arequipa
         </span>
       </div>
       <header className="header" id="inicio">
@@ -686,17 +686,16 @@ export default function App() {
           </div>
           <div className="footer-bottom">
             <p>
-              © {new Date().getFullYear()} {business.nombre}. Propuesta de
-              diseño para presentación.
+              © {new Date().getFullYear()} {business.nombre} · Flores &amp; Detalles.
             </p>
             <p>Precios y disponibilidad por confirmar.</p>
           </div>
         </div>
       </footer>
       <div className="demo-ribbon">
-        <span>PROPUESTA</span>
+        <span>CONSULTAS</span>
         <p>
-          Avance para la reunión. Las consultas se dirigen al WhatsApp de Ángeles.
+          Consulta precios, disponibilidad y entrega por WhatsApp con Ángeles.
         </p>
       </div>
       {count > 0 && (
