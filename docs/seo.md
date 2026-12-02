@@ -20,4 +20,8 @@ Productos ocultos o de categorías ocultas no se generan. Productos agotados con
 
 Comprobaciones: `node --test tests/catalog-pages.test.js tests/seo.test.js tests/catalog.test.js tests/cloudinary.test.js`, y `npm run build` con acceso a las fuentes públicas. El resumen de páginas se guarda localmente en `.seo-build/summary.json`.
 
+## Carrito y navegación móvil
+
+La portada usa una única fila de categorías: enlaces rastreables que filtran el catálogo al pulsarlos normalmente. Las páginas de categoría también permiten agregar con +. Las fichas agregan al carrito compartido y el pedido puede revisarse desde cualquier página con OrderControls. useOrder conserva cantidades y dedicatoria en sessionStorage durante la sesión; valida cantidades, excluye agotados o retirados del mensaje y mantiene la vista previa antes de abrir WhatsApp. El botón flotante queda en la esquina inferior derecha respetando el área segura del teléfono. Pruebas de cantidades y subtotal en tests/order.test.js.
+
 No volver a publicar el ZIP anterior de rendimiento: conserva los bloqueos de indexación previos a este cambio.

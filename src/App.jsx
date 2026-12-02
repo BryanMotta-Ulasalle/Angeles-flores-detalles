@@ -1,18 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { backup, demoMode, valuesOf } from "./data.js";
-import {
-  money,
-  orderMessage,
-  priceCents,
-  resolveItems,
-  whatsappLink,
-} from "./content.js";
-import { testWhatsApp } from "./config.js";
+import React, { useMemo, useState } from "react";
+import { valuesOf } from "./data.js";
+import { money, priceCents } from "./content.js";
+import { useOrder } from "./useOrder.js";
+import OrderControls from "./OrderControls.jsx";
 import Photo from "./Photo.jsx";
 import { useContent } from "./useContent.js";
 import { categoryPath, productPath } from "./catalog-pages.js";
 
-function Icon({ name, size = 22, ...props }) {
+export function Icon({ name, size = 22, ...props }) {
   const paths = {
     bag: (
       <>
@@ -111,16 +106,6 @@ function Brand({ business }) {
   );
 }
 const orderBy = (a, b) => Number(a.orden) - Number(b.orden);
-const localToday = () => {
-  const date = new Date();
-  return (
-    date.getFullYear() +
-    "-" +
-    String(date.getMonth() + 1).padStart(2, "0") +
-    "-" +
-    String(date.getDate()).padStart(2, "0")
-  );
-};
 
 export default function App() {
   const content = useContent();
@@ -141,42 +126,9 @@ export default function App() {
   const [category, setCategory] = useState("todos");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("seleccion");
-  const [quantities, setQuantities] = useState({});
-  const [cartReady, setCartReady] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
-  const [announcement, setAnnouncement] = useState("");
-  const [orderWarning, setOrderWarning] = useState("");
-  const [preview, setPreview] = useState(false);
-  const [details, setDetails] = useState({
-    modalidad: "Delivery",
-    fecha: "",
-    dedicatoria: "",
-    notas: "",
-  });
-  const dialog = useRef(null);
-  const closeButton = useRef(null);
-  const previous = useRef(
-    new Map(backup.productos.map((product) => [product.id, product])),
-  );
-  const items = resolveItems(quantities, products, previous.current);
-  const included = items.filter((item) => !item.excluded);
-  const count = items.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = included.reduce(
-    (sum, item) =>
-      sum +
-      (item.consultar_precio === "NO"
-        ? priceCents(item.precio) * item.quantity
-        : 0),
-    0,
-  );
-  const hasCustom = included.some((item) => item.consultar_precio === "SI");
-  const message =
-    (demoMode ? "[PRUEBA · PROPUESTA ÁNGELES]\n\n" : "") +
-    orderMessage(business, items, details);
-  const whatsappUrl = whatsappLink(
-    demoMode ? testWhatsApp : business.whatsapp,
-    message,
-  );
+  const order = useOrder(products, business);
+  const {count,quantities,change} = order;
   const stale = Object.entries(content).filter(([, value]) => value.stale);
   const activeCategory =
     category === "todos" || categories.some((item) => item.id === category)
@@ -203,61 +155,13 @@ export default function App() {
     [products, activeCategory, query, sort],
   );
 
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(sessionStorage.getItem('angeles:pedido') || '{}');
-      if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
-        setQuantities(Object.fromEntries(Object.entries(stored).filter(([id, amount]) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && Number.isInteger(amount) && amount > 0 && amount <= 99)));
-      }
-    } catch { /* La consulta funciona aunque el navegador bloquee almacenamiento. */ }
-    setCartReady(true);
-  }, []);
-  useEffect(() => {
-    if (cartReady) {
-      try { sessionStorage.setItem('angeles:pedido', JSON.stringify(quantities)); } catch { /* Almacenamiento opcional. */ }
-    }
-  }, [quantities, cartReady]);
-
-  useEffect(() => {
-    const changed = items.some((item) => {
-      const before = previous.current.get(item.id);
-      return (
-        before &&
-        (item.excluded ||
-          before.precio !== item.precio ||
-          before.consultar_precio !== item.consultar_precio)
-      );
-    });
-    if (changed)
-      setOrderWarning(
-        "El catálogo cambió. Revisa los importes y los productos que ya no están disponibles.",
-      );
-    for (const product of content.productos.rows)
-      previous.current.set(product.id, product);
-  }, [content.productos.rows, content.categorias.rows, quantities]);
-
-  function change(id, delta) {
-    const product = products.find((product) => product.id === id);
-    if (delta > 0 && (!product || product.disponible !== "SI")) return;
-    setQuantities((current) => ({
-      ...current,
-      [id]: Math.max(0, Math.min(99, (current[id] ?? 0) + delta)),
-    }));
-    setPreview(false);
-    if (delta > 0) setAnnouncement(product.nombre + " agregado a tu pedido.");
-  }
   function openOrder() {
     setMobileNav(false);
-    setPreview(false);
-    dialog.current.showModal();
+    order.openOrder();
   }
   function selectCategory(id) {
     setCategory(id);
     setQuery("");
-  }
-  function updateDetail(key, value) {
-    setDetails((current) => ({ ...current, [key]: value }));
-    setPreview(false);
   }
 
   return (
@@ -399,23 +303,10 @@ export default function App() {
             </p>
           </div>
           <div className="catalog-tools">
-            <div className="filters" role="group" aria-label="Filtrar arreglos">
-              <button
-                aria-pressed={activeCategory === "todos"}
-                onClick={() => selectCategory("todos")}
-              >
-                Todos los arreglos
-              </button>
-              {categories.map((item) => (
-                <button
-                  key={item.id}
-                  aria-pressed={activeCategory === item.id}
-                  onClick={() => selectCategory(item.id)}
-                >
-                  {item.nombre}
-                </button>
-              ))}
-            </div>
+            <nav className="filters" aria-label="Categorías del catálogo">
+              <a href="/#coleccion" aria-current={activeCategory === "todos" ? "true" : undefined} onClick={event => { event.preventDefault(); selectCategory("todos"); }}>Todos los arreglos</a>
+              {categories.map(item => <a key={item.id} href={categoryPath(item.id)} aria-current={activeCategory === item.id ? "true" : undefined} onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); selectCategory(item.id); } }}>{item.nombre}</a>)}
+            </nav>
             <label className="search">
               <Icon name="search" size={18} />
               <span className="sr-only">Buscar arreglos</span>
@@ -428,9 +319,6 @@ export default function App() {
               />
             </label>
           </div>
-          <nav className="category-pages" aria-label="Explorar páginas de categorías">
-            {categories.map(item => <a key={item.id} href={categoryPath(item.id)}>{item.nombre}</a>)}
-          </nav>
           <div className="catalog-meta">
             <p aria-live="polite">
               {filtered.length}{" "}
@@ -718,214 +606,7 @@ export default function App() {
           Consulta precios, disponibilidad y entrega por WhatsApp con Ángeles.
         </p>
       </div>
-      {count > 0 && (
-        <button className="floating-cart" onClick={openOrder}>
-          <Icon name="bag" size={19} />
-          Ver mi pedido <b>{count}</b>
-        </button>
-      )}
-      <span className="sr-only" role="status">
-        {announcement}
-      </span>
-
-      <dialog
-        className="order-dialog"
-        ref={dialog}
-        aria-labelledby="order-title"
-        onClose={() => setPreview(false)}
-      >
-        <div className="dialog-heading">
-          <div>
-            <p className="eyebrow">UN DETALLE MUY TUYO</p>
-            <h2 id="order-title">Tu consulta floral.</h2>
-          </div>
-          <button
-            ref={closeButton}
-            className="icon-button"
-            onClick={() => dialog.current.close()}
-            aria-label="Cerrar pedido"
-            autoFocus
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-        {orderWarning && (
-          <p className="notice" role="status">
-            {orderWarning}
-          </p>
-        )}
-        {!items.length ? (
-          <div className="empty-order">
-            <Icon name="flower" size={45} />
-            <h3>Tu próximo detalle empieza aquí.</h3>
-            <p>Agrega un arreglo de la colección para preparar tu pedido.</p>
-            <button
-              className="button button-primary"
-              onClick={() => {
-                dialog.current.close();
-                document.getElementById("coleccion").scrollIntoView();
-              }}
-            >
-              Explorar arreglos
-            </button>
-          </div>
-        ) : (
-          <>
-            <ul className="order-items">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <Photo image={item.imagen} className="order-photo" alt="" />
-                  <div>
-                    <strong>{item.nombre}</strong>
-                    <small>
-                      {item.excluded
-                        ? "No disponible · excluido del pedido"
-                        : item.consultar_precio === "SI"
-                          ? "Precio por cotizar"
-                          : money(priceCents(item.precio)) + " por unidad"}
-                    </small>
-                    <div className="quantity">
-                      <button
-                        aria-label={"Quitar una unidad de " + item.nombre}
-                        onClick={() => {
-                          if (item.quantity === 1) closeButton.current.focus();
-                          change(item.id, -1);
-                        }}
-                      >
-                        <Icon name="minus" size={14} />
-                      </button>
-                      <span>{item.quantity}</span>
-                      <button
-                        disabled={item.excluded || item.quantity >= 99}
-                        aria-label={"Agregar una unidad de " + item.nombre}
-                        onClick={() => change(item.id, 1)}
-                      >
-                        <Icon name="plus" size={14} />
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="subtotal">
-              <span>Importe de tu consulta</span>
-              <strong>
-                {included.length
-                  ? hasCustom
-                    ? subtotal
-                      ? money(subtotal) + " + cotización"
-                      : "Por cotizar"
-                    : money(subtotal)
-                  : "Sin productos disponibles"}
-              </strong>
-              <p>
-                La florería confirma el importe final y el costo de delivery.
-              </p>
-            </div>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                setPreview(true);
-              }}
-            >
-              <h3 className="form-title">Los detalles de tu regalo</h3>
-              <div className="form-row">
-                <label>
-                  ¿Cómo lo recibirás?
-                  <select
-                    value={details.modalidad}
-                    onChange={(event) =>
-                      updateDetail("modalidad", event.target.value)
-                    }
-                  >
-                    <option>Delivery</option>
-                    <option>Recojo en tienda</option>
-                  </select>
-                </label>
-                <label>
-                  Fecha deseada <span>(opcional)</span>
-                  <input
-                    type="date"
-                    value={details.fecha}
-                    min={localToday()}
-                    onChange={(event) =>
-                      updateDetail("fecha", event.target.value)
-                    }
-                  />
-                </label>
-              </div>
-              <label>
-                Dedicatoria <span>(opcional)</span>
-                <textarea
-                  rows="2"
-                  placeholder="Lo que te gustaría decirle…"
-                  maxLength={240}
-                  value={details.dedicatoria}
-                  onChange={(event) =>
-                    updateDetail("dedicatoria", event.target.value)
-                  }
-                />
-              </label>
-              <label>
-                ¿Algo más que debamos saber? <span>(opcional)</span>
-                <textarea
-                  rows="2"
-                  placeholder="Ocasión, colores o preferencias"
-                  maxLength={300}
-                  value={details.notas}
-                  onChange={(event) =>
-                    updateDetail("notas", event.target.value)
-                  }
-                />
-              </label>
-              <button
-                className="button button-primary full-width"
-                disabled={!included.length}
-                type="submit"
-              >
-                <Icon name="chat" size={19} />
-                Vista previa del mensaje
-              </button>
-            </form>
-            {preview && (
-              <div
-                className="message-preview"
-                role="region"
-                aria-label="Vista previa del mensaje"
-              >
-                <h3>Así se verá tu mensaje</h3>
-                <textarea
-                  aria-label="Mensaje preparado"
-                  rows="9"
-                  readOnly
-                  value={message}
-                />
-                {whatsappUrl ? (
-                  <>
-                    <a
-                      className="button button-primary full-width"
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {demoMode ? "Abrir WhatsApp de prueba" : "Abrir WhatsApp"}
-                    </a>
-                    {demoMode && (
-                      <p>
-                        El mensaje se dirige al número de prueba de Bryan.
-                        Revísalo y envíalo desde WhatsApp si deseas probarlo. No
-                        es un pedido a una florería.
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <p>El WhatsApp del negocio todavía no está configurado.</p>
-                )}
-              </div>
-            )}
-          </>
-        )}
-      </dialog>
+      <OrderControls order={order} Icon={Icon} />
     </>
   );
 }
